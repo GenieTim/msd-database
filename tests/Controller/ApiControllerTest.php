@@ -20,7 +20,7 @@ class ApiControllerTest extends WebTestCase
         $substance->setCASNumber('64-17-5');
 
         $mockLoader = $this->createMock(SubstanceLoaderInterface::class);
-        $mockLoader->method('loadSubstance')->with('ethanol')->willReturn($substance);
+        $mockLoader->expects($this->any())->method('loadSubstance')->with('ethanol')->willReturn($substance);
 
         $client->getContainer()->set(SubstanceLoaderInterface::class, $mockLoader);
 

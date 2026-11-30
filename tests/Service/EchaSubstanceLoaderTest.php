@@ -313,8 +313,8 @@ class EchaSubstanceLoaderTest extends TestCase
         $existingStatement->setName('H225');
         $existingStatement->setType(Statement::TYPE_H);
 
-        $symbolRepo->method('findOneBy')->with(['name' => 'GHS02'])->willReturn($existingSymbol);
-        $statementRepo->method('findOneBy')->with(['name' => 'H225'])->willReturn($existingStatement);
+        $symbolRepo->expects($this->any())->method('findOneBy')->with(['name' => 'GHS02'])->willReturn($existingSymbol);
+        $statementRepo->expects($this->any())->method('findOneBy')->with(['name' => 'H225'])->willReturn($existingStatement);
 
         // Expect persist to NOT be called for the existing symbol and statement
         $em->expects($this->never())->method('persist');
