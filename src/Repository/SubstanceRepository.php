@@ -45,7 +45,7 @@ class SubstanceRepository extends ServiceEntityRepository
         }
 
         /** @var array{id: int}|null $row */
-        $row = $qb->orderBy('s.id', 'ASC')
+        $row = $qb->orderBy('s.id', \SortDirection::Ascending)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
