@@ -1,15 +1,15 @@
 {
   "devDependencies": {
-    "@babel/core": "^8.1.7",
+    "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.1.5",
     "@symfony/webpack-encore": "^7.2.1",
     "husky": "^9.1.7",
     "jquery": "^4.1.0",
     "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2",
-    "sass": "^1.109.0",
-    "sass-loader": "^17.1.1",
-    "webpack": "^5.113.0",
+    "prettier": "^3.10.3",
+    "sass": "^2.2.0",
+    "sass-loader": "^17.2.0",
+    "webpack": "^5.114.1",
     "webpack-cli": "^7.3.3"
   },
   "license": "GPL-3.0-or-later",
