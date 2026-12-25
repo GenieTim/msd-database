@@ -21,18 +21,16 @@ class PubChemSubstanceLoaderTest extends TestCase
 {
     public function testLoadSubstanceSuccess(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $substanceRepo = $this->createMock(SubstanceRepository::class);
-        $statementRepo = $this->createMock(StatementRepository::class);
-        $symbolRepo = $this->createMock(SymbolRepository::class);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $substanceRepo = $this->createStub(SubstanceRepository::class);
+        $statementRepo = $this->createStub(StatementRepository::class);
+        $symbolRepo = $this->createStub(SymbolRepository::class);
 
-        $em->method('getRepository')->willReturnCallback(function (string $class) use ($substanceRepo, $statementRepo, $symbolRepo) {
-            return match ($class) {
-                Substance::class => $substanceRepo,
-                Statement::class => $statementRepo,
-                Symbol::class => $symbolRepo,
-                default => null,
-            };
+        $em->method('getRepository')->willReturnCallback(static fn (string $class): ?\PHPUnit\Framework\MockObject\Stub => match ($class) {
+            Substance::class => $substanceRepo,
+            Statement::class => $statementRepo,
+            Symbol::class => $symbolRepo,
+            default => null,
         });
 
         // 1. Initial DB check -> not found
@@ -45,20 +43,24 @@ class PubChemSubstanceLoaderTest extends TestCase
         // 3) Synonyms lookup for CID 702
         // 4) GHS classification lookup for CID 702
         $responses = [
-            new MockResponse(json_encode([
+            new MockResponse((string) json_encode([
                 'IdentifierList' => ['CID' => [702]],
             ])),
-            new MockResponse(json_encode([
+            new MockResponse((string) json_encode([
                 'PropertyTable' => [
                     'Properties' => [[
                         'CID' => 702,
                         'MolecularFormula' => 'C2H6O',
+                        'MolecularWeight' => 46.07,
+                        'CanonicalSMILES' => 'CCO',
+                        'InChI' => 'InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3',
+                        'InChIKey' => 'LFQSCWFLJHTTHZ-UHFFFAOYSA-N',
                         'IUPACName' => 'ethanol',
                         'Title' => 'Ethanol',
                     ]],
                 ],
             ])),
-            new MockResponse(json_encode([
+            new MockResponse((string) json_encode([
                 'InformationList' => [
                     'Information' => [[
                         'CID' => 702,
@@ -66,7 +68,7 @@ class PubChemSubstanceLoaderTest extends TestCase
                     ]],
                 ],
             ])),
-            new MockResponse(json_encode([
+            new MockResponse((string) json_encode([
                 'Record' => [
                     'RecordNumber' => 702,
                     'Section' => [
@@ -113,13 +115,17 @@ class PubChemSubstanceLoaderTest extends TestCase
         ];
 
         $httpClient = new MockHttpClient($responses);
-        $loader = new PubChemSubstanceLoader($em, $substanceRepo, $statementRepo, $symbolRepo, $httpClient, new NullLogger());
+        $loader = new PubChemSubstanceLoader($substanceRepo, $statementRepo, $symbolRepo, $httpClient, new NullLogger());
 
         $substance = $loader->loadSubstance('64-17-5');
 
         $this->assertInstanceOf(Substance::class, $substance);
         $this->assertSame('Ethanol', $substance->getName());
         $this->assertSame('C2H6O', $substance->getFormula());
+        $this->assertSame(46.07, $substance->getMolecularWeight());
+        $this->assertSame('CCO', $substance->getSmiles());
+        $this->assertSame('InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3', $substance->getInchi());
+        $this->assertSame('LFQSCWFLJHTTHZ-UHFFFAOYSA-N', $substance->getInchikey());
         $this->assertSame(702, $substance->getPubchemId());
         $this->assertSame('64-17-5', $substance->getCASNumber());
         $this->assertSame('Danger', $substance->getSignalWord());

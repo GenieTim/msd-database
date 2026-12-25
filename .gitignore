@@ -17,7 +17,16 @@ yarn-error.log
 ###< symfony/webpack-encore-bundle ###
 
 ex.txt
+/config/reference.php
 ###> phpunit/phpunit ###
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+
+.DS_Store
+/nbproject/
