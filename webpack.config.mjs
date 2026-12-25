@@ -1,4 +1,4 @@
-var Encore = require('@symfony/webpack-encore');
+import Encore from '@symfony/webpack-encore';
 
 Encore
     // the project directory where compiled assets will be stored
@@ -7,8 +7,8 @@ Encore
     .setPublicPath('/build')
     .cleanupOutputBeforeBuild()
     .enableSourceMaps(!Encore.isProduction())
-    // uncomment to create hashed filenames (e.g. app.abc123.css)
-    // .enableVersioning(Encore.isProduction())
+    // creates hashed filenames in production (e.g. app.abc123.css)
+    .enableVersioning(Encore.isProduction())
 
     // uncomment to define the assets of the project
     .addEntry('app', './assets/js/global.js')
@@ -24,4 +24,4 @@ Encore
     .autoProvidejQuery()
     ;
 
-module.exports = Encore.getWebpackConfig();
+export default Encore.getWebpackConfig();

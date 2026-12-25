@@ -1,21 +1,35 @@
 {
-    "devDependencies": {
-        "@symfony/webpack-encore": "^7.1.0",
-        "jquery": "^4.0.0",
-        "node-sass": "^9.0.0",
-        "sass-loader": "^17.0.0"
-    },
-    "license": "GPL-3.0-or-later",
-    "private": true,
-    "scripts": {
-        "dev-server": "encore dev-server",
-        "dev": "encore dev",
-        "watch": "encore dev --watch",
-        "build": "encore production"
-    },
-    "dependencies": {
-        "@popperjs/core": "^2.11.8",
-        "bootstrap": "^5.3.8",
-        "popper.js": "^1.16.1"
-    }
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@symfony/webpack-encore": "^7.2.1",
+    "husky": "^9.1.7",
+    "jquery": "^4.1.0",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "sass": "^2.2.0",
+    "sass-loader": "^17.2.0",
+    "webpack": "^5.114.1",
+    "webpack-cli": "^7.3.3"
+  },
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "prepare": "husky || true",
+    "dev-server": "encore dev-server",
+    "dev": "encore dev",
+    "watch": "encore dev --watch",
+    "build": "encore production",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:staged": "lint-staged"
+  },
+  "dependencies": {
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.9",
+    "nanoid": "^6.0.2"
+  },
+  "resolutions": {
+    "nanoid": "^3.3.18"
+  }
 }

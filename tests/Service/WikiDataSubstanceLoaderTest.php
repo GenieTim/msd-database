@@ -21,39 +21,38 @@ class WikiDataSubstanceLoaderTest extends TestCase
 {
     public function testLoadSubstanceFromWikiData(): void
     {
-        $em = $this->createMock(EntityManagerInterface::class);
-        $substanceRepo = $this->createMock(SubstanceRepository::class);
-        $statementRepo = $this->createMock(StatementRepository::class);
-        $symbolRepo = $this->createMock(SymbolRepository::class);
+        $em = $this->createStub(EntityManagerInterface::class);
+        $substanceRepo = $this->createStub(SubstanceRepository::class);
+        $statementRepo = $this->createStub(StatementRepository::class);
+        $symbolRepo = $this->createStub(SymbolRepository::class);
 
-        $em->method('getRepository')->willReturnCallback(function (string $class) use ($substanceRepo, $statementRepo, $symbolRepo) {
-            return match ($class) {
-                Substance::class => $substanceRepo,
-                Statement::class => $statementRepo,
-                Symbol::class => $symbolRepo,
-                default => null,
-            };
+        $em->method('getRepository')->willReturnCallback(static fn (string $class): ?\PHPUnit\Framework\MockObject\Stub => match ($class) {
+            Substance::class => $substanceRepo,
+            Statement::class => $statementRepo,
+            Symbol::class => $symbolRepo,
+            default => null,
         });
 
-        $statementRepo->method('getMatching')->willReturnCallback(function (array $codes) {
+        $statementRepo->method('getMatching')->willReturnCallback(static function (array $codes): array {
             $statements = [];
             foreach ($codes as $code) {
                 $st = new Statement();
                 $st->setName($code);
                 $statements[] = $st;
             }
+
             return $statements;
         });
 
         // Mock 1: Wikidata search for "acetone"
         // Mock 2: Entity data for Q4938
         $responses = [
-            new MockResponse(json_encode([
+            new MockResponse((string) json_encode([
                 'search' => [
                     ['id' => 'Q4938', 'label' => 'acetone'],
                 ],
             ])),
-            new MockResponse(json_encode([
+            new MockResponse((string) json_encode([
                 'entities' => [
                     'Q4938' => [
                         'labels' => [
@@ -86,7 +85,7 @@ class WikiDataSubstanceLoaderTest extends TestCase
         ];
 
         $httpClient = new MockHttpClient($responses);
-        $loader = new WikiDataSubstanceLoader($em, $statementRepo, $symbolRepo, $httpClient, new NullLogger());
+        $loader = new WikiDataSubstanceLoader($statementRepo, $symbolRepo, $httpClient, new NullLogger());
 
         $substance = $loader->loadSubstance('acetone');
 

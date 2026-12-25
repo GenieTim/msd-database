@@ -1,8 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
+/*
+ * (c) Tim Bernhard
+ */
+
 namespace App\Repository;
 
 use App\Entity\Statement;
+use App\Util\StringCleaner;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -18,18 +25,19 @@ class StatementRepository extends ServiceEntityRepository
 
     /**
      * @param string|array<string> $search
+     *
      * @return Statement[]
      */
     public function getMatching(string|array $search): array
     {
-        if (is_array($search)) {
+        if (\is_array($search)) {
             $codes = $search;
         } else {
             preg_match_all('/([HP]\d{3}[a-zA-Z\+]*(?:\+[HP]\d{3}[a-zA-Z\+]*)*)/i', $search, $matches);
             $codes = $matches[0];
         }
 
-        if ($codes === []) {
+        if ([] === $codes) {
             return [];
         }
 
@@ -40,32 +48,22 @@ class StatementRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    //    /**
-    //     * @return Statement[] Returns an array of Statement objects
-    //     */
-    /*
-    public function findByExampleField($value)
+    public function findOrCreate(string $name, ?string $description = null, int $type = Statement::TYPE_UNKNOWN): Statement
     {
-        return $this->createQueryBuilder('s')
-            ->andWhere('s.exampleField = :val')
-            ->setParameter('val', $value)
-            ->orderBy('s.id', 'ASC')
-            ->setMaxResults(10)
-            ->getQuery()
-            ->getResult()
-        ;
-    }
-    */
+        $cleanName = StringCleaner::clean($name);
+        $statement = $this->findOneBy(['name' => $cleanName]);
+        if (!$statement instanceof Statement) {
+            $statement = new Statement();
+            $statement->setName($cleanName);
+            $statement->setType($type);
+            if (null !== $description && '' !== $description) {
+                $statement->setDescription($description);
+            }
+            $this->getEntityManager()->persist($statement);
+        } elseif (null !== $description && '' !== $description && empty($statement->getDescription())) {
+            $statement->setDescription($description);
+        }
 
-    /*
-    public function findOneBySomeField($value): ?Statement
-    {
-        return $this->createQueryBuilder('s')
-            ->andWhere('s.exampleField = :val')
-            ->setParameter('val', $value)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
+        return $statement;
     }
-    */
 }
